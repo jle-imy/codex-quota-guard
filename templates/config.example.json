@@ -1,0 +1,25 @@
+{
+  "thresholds": {
+    "warning_max_remaining": 20.0,
+    "draining_max_remaining": 10.0,
+    "stop_max_remaining": 5.0
+  },
+  "weekly_thresholds": {
+    "warning_max_remaining": 10.0,
+    "draining_max_remaining": 5.0,
+    "stop_max_remaining": 3.0
+  },
+  "retry": {
+    "max_retries": 3,
+    "initial_backoff_seconds": 2.0,
+    "max_backoff_seconds": 30.0,
+    "backoff_multiplier": 2.0
+  },
+  "poll_interval_seconds": 60.0,
+  "low_quota_poll_interval_seconds": 20.0,
+  "stale_after_seconds": 180.0,
+  "rpc_timeout_seconds": 15.0,
+  "model_pool_map": {},
+  "applicable_limit_ids": null,
+  "enable_active_control": false
+}

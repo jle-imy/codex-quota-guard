@@ -1,0 +1,8 @@
+# Example snippet to add to ~/.codex/config.toml (DO NOT overwrite your existing file!)
+# Set command to the absolute path of the Python interpreter in your project virtual environment.
+
+[mcp_servers.codex_quota_guard]
+command = "C:\\path\\to\\codex-quota-guard\\.venv\\Scripts\\python.exe"
+args = ["-m", "codex_quota_guard", "mcp-serve"]
+startup_timeout_sec = 10
+tool_timeout_sec = 15

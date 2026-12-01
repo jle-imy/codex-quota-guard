@@ -1,0 +1,35 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+dist/
+build/
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Local runtime state & secrets (never commit!)
+.quota-guard/
+.handoff/
+*.lock
+*.env
+.env*
+*secret*
+*credential*
+*token*
+
+# Internal AI review / acceptance drafts (local only)
+REVIEW_FOR_ASTRA.md
+docs/*ASTRA*.md
+docs/ACCEPTANCE_*.md
+docs/FINAL_ACCEPTANCE_*.md
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
