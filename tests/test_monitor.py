@@ -391,6 +391,55 @@ class TestQuotaMonitor(unittest.TestCase):
                 monitor._close_client()
                 monitor._lock.release()
 
+    def test_full_poll_clears_stale_limit_reached_flag_timestamp_after_reset(self) -> None:
+        import json
+
+        with tempfile.TemporaryDirectory() as td:
+            now = [3000.0]
+            cfg = GuardConfig(
+                state_dir=Path(td),
+                poll_interval_seconds=60.0,
+                low_quota_poll_interval_seconds=20.0,
+                retry=RetryConfig(max_retries=0),
+            )
+            payloads = [
+                make_raw(100, resets_at=1800000000),
+                make_raw(5, resets_at=1800018000),
+            ]
+            monitor = QuotaMonitor(
+                cfg,
+                client_factory=lambda cb: FakeAppServerClient(payloads, cb),
+                clock_fn=lambda: now[0],
+            )
+            monitor._lock.acquire()
+            try:
+                res1 = monitor.poll_once()
+                self.assertEqual(res1.state, GuardState.STOP)
+                cache1 = json.loads(cfg.cache_path.read_text(encoding="utf-8"))
+                self.assertIn("limit_reached_flag", cache1["window_queried_at"]["codex"])
+
+                now[0] = 3120.0
+                res2 = monitor.poll_once()
+                self.assertEqual(res2.state, GuardState.NORMAL)
+                self.assertEqual(res2.snapshot.effective_remaining_percent, 80.0)
+                primary_win = res2.snapshot.pools["codex"].primary
+                self.assertIsNotNone(primary_win)
+                assert primary_win is not None
+                self.assertEqual(primary_win.remaining_percent, 95.0)
+                cache2 = json.loads(cfg.cache_path.read_text(encoding="utf-8"))
+                self.assertNotIn("limit_reached_flag", cache2["window_queried_at"]["codex"])
+                self.assertEqual(cache2["window_queried_at"]["codex"]["primary"], 3120.0)
+                self.assertEqual(cache2["window_queried_at"]["codex"]["secondary"], 3120.0)
+
+                cached = read_cached_quota(cfg, now=3130.0)
+                self.assertIsNotNone(cached)
+                assert cached is not None
+                self.assertEqual(cached.state, GuardState.NORMAL)
+                self.assertEqual(cached.snapshot.effective_remaining_percent, 80.0)
+            finally:
+                monitor._close_client()
+                monitor._lock.release()
+
 
 if __name__ == "__main__":
     unittest.main()

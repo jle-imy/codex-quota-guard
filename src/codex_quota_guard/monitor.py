@@ -1001,6 +1001,8 @@ class QuotaMonitor:
                         or pool.ordinary_usage_allowed is False
                     ):
                         win_map["limit_reached_flag"] = now
+                    else:
+                        win_map.pop("limit_reached_flag", None)
 
                 if snapshot.ordinary_usage_allowed is not None:
                     self._ordinary_usage_observed_at = now

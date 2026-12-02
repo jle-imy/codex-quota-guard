@@ -14,6 +14,7 @@
 
 - 开始新的开发阶段前，调用 MCP 工具 `get_execution_policy`（或运行 `quota-guard check`）。
 - 启动高消耗任务（大范围重构、长推理分析、多子代理并行、全量重跑测试）前，必须先检查 `get_execution_policy`。
+- **跨时段或限流中断后恢复会话，必须实际重新调用 `get_execution_policy`**：严禁直接复用上一轮对话上下文、历史工具输出或 `.handoff/` 中保存的旧 `STOP` / 低额度快照；若历史记录中的 `limiting_resets_at_iso` 已过期或 `queried_at_iso` 明显早于当前时间，更不可凭记忆宣称“刚检查过仍为 `STOP`”。
 - 不要绕过监控缓存频繁触发实时上游查询；优先读取本地监控服务缓存。
 
 ## 3. 严格遵守额度状态机
